@@ -1,0 +1,41 @@
+name: Atualizar base do dashboard
+
+on:
+  push:
+    paths:
+      - "base.xlsx"
+      - "scripts/convert-base.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar-base:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instalar leitor Excel
+        run: npm install --no-save xlsx@0.18.5
+
+      - name: Converter base.xlsx para base.json
+        run: node scripts/convert-base.mjs
+
+      - name: Publicar base.json atualizada
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add base.json
+          if git diff --cached --quiet; then
+            echo "Sem alterações na base.json"
+          else
+            git commit -m "Atualiza base do dashboard"
+            git push
+          fi
